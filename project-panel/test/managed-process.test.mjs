@@ -1,7 +1,7 @@
 import test from 'node:test'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {guarded} from './guard-fixture.mjs'
@@ -13,7 +13,9 @@ test('L4 packed 0.1.0 fresh processes, genuine PowerShell invocation, simulated 
   const env={...process.env,USERPROFILE:root,HOME:root,CODEX_HOME:join(root,'.codex'),LOCALAPPDATA:root,CODEX_THREAD_ID:f.leader.id}
   const opts={env,stdio:'pipe',timeout:15000,windowsHide:true}
   execFileSync(process.execPath,['--disable-warning=ExperimentalWarning',resolve(import.meta.dirname,'../pack.mjs'),home],opts)
-  const dist=join(home,'marketplace/plugins/command-center/runtime/0.1.0/autonomy')
+  const plugin=join(home,'marketplace/plugins/command-center')
+  assert.deepEqual(readFileSync(join(plugin,'LICENSE')),readFileSync(resolve(import.meta.dirname,'../../LICENSE')))
+  const dist=join(plugin,'runtime/0.1.0/autonomy')
   const boot=join(root,'read-only.mjs')
   writeFileSync(join(root,'feed.json'),JSON.stringify({key:f.cfg.host,all:f.all,data:Object.fromEntries(f.data)}))
   writeFileSync(boot,[

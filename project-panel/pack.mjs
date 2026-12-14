@@ -5,6 +5,8 @@ const root=resolve((import.meta.main && process.argv[2]) || home,'marketplace')
 if(existsSync(root))throw Error('此市场目录已存在，请先核对旧安装')
 const plugin=join(root,'plugins','command-center')
 const dir=import.meta.dirname
+const license=resolve(dir,'../LICENSE')
+if(!lstatSync(license).isFile()||realpathSync.native(license)!==license) throw Error('请检查源文件 LICENSE')
 const version=JSON.parse(readFileSync(join(dir,'package.json'))).version
 function json(where,data){
   const path=join(where,'..')
@@ -20,6 +22,7 @@ json(join(plugin,'.codex-plugin/plugin.json'),{
   name:'command-center',version,description:'本机多项目进展、统一指令与回执。',mcpServers:'./.mcp.json',
   interface:{displayName:'项目指挥台',shortDescription:'从固定会话核对各个项目的进展与指令。',category:'Productivity'}
 })
+cpSync(license,join(plugin,'LICENSE'))
 const dist=join(plugin,'runtime',version)
 for(const name of [
   "board.mjs",

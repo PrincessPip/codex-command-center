@@ -1,8 +1,10 @@
 # Codex Command Center
 
-[简体中文](README.zh-CN.md) · Windows preview 0.1.0 · Local, single-user
+[简体中文](README.zh-CN.md) · [Download ZIP](https://github.com/PrincessPip/codex-command-center/archive/refs/heads/main.zip) · [MIT](LICENSE) · Windows preview 0.1.0
 
-Keep a separate acceptance checklist, Git baseline and review history for each task. The dashboard can show several projects together. Closing it leaves each project's records intact.
+Use the [GPT-6.3 collaboration rules](rules/gpt-6.3-en.md) on their own, or track tasks across Git projects in a local dashboard. Each task has its own acceptance checklist, Git baseline and review history. Closing the dashboard leaves each project's records intact.
+
+This is an independent community project. The dashboard and review prompts are in Chinese.
 
 ## Pick a starting point
 
@@ -13,7 +15,9 @@ Keep a separate acceptance checklist, Git baseline and review history for each t
 | Track real tasks locally | Follow the steps below | Node.js 24, Git, Python 3.12+ as `python` |
 | Connect Codex Desktop | [Opt-in desktop integration](docs/desktop.md) | Compatible Windows desktop, signed-in account and native tools |
 
-The interface and review prompts are in Chinese. The demo displays three fictional projects and six tasks in memory. It has no account setup, runtime npm dependencies or model calls. Use the printed loopback URL if your browser does not open. Stop a preview with Ctrl+C. Previews expire after two hours.
+Extract the ZIP before starting the demo. It displays three fictional projects and six tasks in memory, with no account setup, runtime npm dependencies or model calls. Use the printed loopback URL if your browser does not open. Stop a preview with Ctrl+C. Previews expire after two hours.
+
+![Offline demo showing six simulated tasks across three projects](docs/demo.png)
 
 ## First local task
 
@@ -53,4 +57,8 @@ npm.cmd ci --prefix project-panel --ignore-scripts --no-audit --no-fund
 node scripts/check.mjs --ui
 ~~~
 
-The tests use disposable Git repositories, synthetic review transcripts and simulated transports. They do not certify live desktop compatibility. See [project operations](docs/operations.md) and [desktop restrictions](docs/desktop.md). The development snapshot has no public license grant yet.
+The tests use disposable Git repositories, synthetic review transcripts and simulated transports. They do not certify live desktop compatibility. See [project operations](docs/operations.md) and [desktop restrictions](docs/desktop.md).
+
+## License
+
+The original code, rule templates and documentation in this repository are available under the [MIT License](LICENSE). Keep the copyright and permission notices when sharing copies or substantial portions. Third-party dependencies retain their own licenses.

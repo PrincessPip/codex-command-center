@@ -75,7 +75,7 @@ export class Relay{
     if(basename(folder)==='project-'+s.project&&basename(dirname(folder))==='records'){
       const cfg=join(folder,'../../production/coordination.json')
       const settings=join(dirname(cfg),'config.json')
-      if(existsSync(settings))ok(JSON.parse(readFileSync(settings,'utf8').replace(/^\uFEFF/,'')).enabled!==false,'桌面接入已暂停')
+      if(existsSync(settings))ok(JSON.parse(readFileSync(settings,'utf8').replace(/^\uFEFF/,'')).enabled===true,'桌面接入已暂停')
       const list=JSON.parse(readFileSync(cfg,'utf8').replace(/^\uFEFF/,'')).projects.filter(x=>x.project===s.project)
       ok(list.length===1&&list[0].relay===true&&['host','repo','file','projectId','repository'].every(k=>s[k]===list[0][k]),'传话已停用或目标变化')
       ok(resolve(this.file)===join(folder,'relay.sqlite'),'投递账路径不符')

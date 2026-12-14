@@ -70,6 +70,7 @@ export async function managed(second=false,shared=false){
  const send=(id,grant)=>relayViaCodex(port,id,{grant,source:'user',explicit:true})
  const prepare=async req=>(await f.r.run(req??args()))
  const stateOf=async id=>(await f.state()).orders.find(o=>o.id===id)
+ save(join(home,'projects.json'),{version:1,projects:[{id:'notes',repo}]})
  const cliEnv={...process.env,CODEX_THREAD_ID:a.id,LOCALAPPDATA:root,USERPROFILE:root,HOME:root}
  guarded(port,{...cliEnv,CODEX_THREAD_ID:f.leader.id})
  let ready=false

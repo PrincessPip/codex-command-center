@@ -19,6 +19,7 @@ export function lab(dir=mkdtempSync(join(tmpdir(),'panel-040-')),db=join(dir,'db
  const group=(t,i)=>({...t,id:uuid(),originator:'unit',createdAt:now-i,updatedAt:now,status:{type:'notLoaded'},archived:false})
  const leader=group(feed.threads[2],100)
  cfg.commander=leader.id
+ cfg.enabled=true
  const notes=Array.from({length:8},(_,i)=>({...group(feed.threads[0],i+1),name:'清单任务 '+(i+1)}))
  const voice={...group(feed.threads[2],30),name:'声音调整'}
  const mirror={...group(feed.threads[3],50),name:'归档整理'}

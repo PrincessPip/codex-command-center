@@ -25,7 +25,7 @@ def gate(stack,request,stamp):
     cfg=locked(root/'config.json')
     coord=locked(root/'coordination.json')
     conf=json.loads(cfg.lstrip('\ufeff'))
-    check(conf.get('enabled') is not False)
+    check(conf.get('enabled') is True)
     registry=locked(Path(conf['registry']))
     panel=db(base/'panel.sqlite')
     pins=db(root/'directory.sqlite')

@@ -106,7 +106,7 @@ def unchanged(root):
     require(not git(root,'status','--porcelain','--untracked-files=normal'),'工作区已变化')
 def record(t,proof,lab=None):
     require(not lab,'独立版仅证明原验收提交')
-    require(t['current']==proof['commit'],'提交不同，必须提供隔离安装追溯目录')
+    require(t['current']==proof['commit'],'当前提交已变化，需重新验收')
     return dict(review=proof,merged=t['current'],remote='未发布',deployment='项目任务交接，不签发部署证明')
 def main():
     project,op,*args=[v for v in sys.argv[1:] if v!='--local']
@@ -115,12 +115,12 @@ def main():
                 '本地操作员不能执行宿主、送审和存档命令')
         actor()
     registry=HOME/'projects.json'
-    if registry.exists() or op=='create':
-        rows=[r for r in read(registry)['projects'] if r['id']==project]
-        require(len(rows)==1,'请先登记项目')
-        registered=rows[0]['repo']
-        if op in ('rules','ack','enroll','check-rules'):
-            require(Path(args[0]).resolve()==Path(registered),'项目根与登记不符')
+    require(registry.is_file(),'请先执行 init 并登记项目')
+    rows=[r for r in read(registry)['projects'] if r['id']==project]
+    require(len(rows)==1,'请先登记项目')
+    registered=rows[0]['repo']
+    if op in ('rules','ack','enroll','check-rules'):
+        require(Path(args[0]).resolve()==Path(registered),'项目根与登记不符')
     dest=project_dir(project)
     if op in ('rules','ack'):return ack(project,args[0],op,*args[1:])
     if op=='check-rules':

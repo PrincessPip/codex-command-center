@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launch} from './browser.mjs'
 import {mkdtempSync,mkdirSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
@@ -12,7 +12,7 @@ const {config}=sample(mkdtempSync(join(tmpdir(),'ui-test-')))
 const out=resolve(process.argv[2]||'outputs')
 mkdirSync(out,{recursive:true})
 const app=await serve(false,0,new Directory(config))
-const browser=await chromium.launch({channel:'msedge',headless:true,timeout:10000})
+const browser=await launch()
 try{
  const p=await browser.newPage({viewport:{width:1180,height:940}})
  const errors=[]

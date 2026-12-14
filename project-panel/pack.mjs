@@ -1,7 +1,7 @@
 import { lstatSync,realpathSync,existsSync,cpSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join,resolve } from 'node:path'
 import { home } from './panel.mjs'
-const root=resolve(process.argv[2]||home,'marketplace')
+const root=resolve((import.meta.main && process.argv[2]) || home,'marketplace')
 if(existsSync(root))throw Error('此市场目录已存在，请先核对旧安装')
 const plugin=join(root,'plugins','command-center')
 const dir=import.meta.dirname

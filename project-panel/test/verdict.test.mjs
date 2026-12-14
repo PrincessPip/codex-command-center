@@ -35,7 +35,7 @@ export function setup(test,extra={}){
   return {db,write,round,submit,f,get:()=>t}
 }
 function proof(t){
-  const resp=spawnSync('python',['-I','-B','-X','utf8','-c','import sys,json;sys.path.insert(0,"../project-owner");import flow;print(flow.dump(flow.approved(json.load(sys.stdin))))'],{input:JSON.stringify(t),encoding:'utf8',timeout:6000})
+  const resp=spawnSync('python',['-I','-B','-X','utf8','-c','import sys,json;sys.path.insert(0,"../project-owner");import flow;print(flow.dump(flow.approved(json.load(sys.stdin))))'],{cwd:new URL('../',import.meta.url),input:JSON.stringify(t),encoding:'utf8',timeout:6000})
   if(resp.status)throw Error(resp.stderr)
   return JSON.parse(resp.stdout)
 }

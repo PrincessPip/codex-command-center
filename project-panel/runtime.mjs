@@ -89,7 +89,7 @@ export class Runtime {
     if(!p.demo){
       if(this.standalone){
         const cfg=JSON.parse(readFileSync(join(this.dir,'config.json'),'utf8'))
-        check(cfg.enabled===true&&cfg.commander===p.leader?.id&&cfg.host===p.leader?.host,'请先由指挥会话连接本机')
+        check(cfg.enabled===true&&p.leader&&cfg.commander===p.leader.id&&cfg.host===p.leader.host,'请先由指挥会话连接本机')
         check(!['catalog','add'].includes(op),'请通过登记目录添加项目')
       }
       try{

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本地任务 · 指挥中心</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f7f8fa;--card:#fff;--ink:#1b2838;--dim:#607083;--line:#dfe5eb;--accent:#08645a;--mint:#e2f4ee}
+@media(prefers-color-scheme:dark){:root{--bg:#10171f;--card:#18232e;--ink:#eef3f8;--dim:#aebbc9;--line:#30404f;--accent:#72debf;--mint:#163f3b}}
+body{margin:0;background:var(--bg);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink)}
+main{max-width:1040px;margin:auto;padding:40px 24px 80px}
+header,.row,summary{display:flex;align-items:center;gap:14px}
+header{justify-content:space-between;margin-bottom:32px}
+h1{font-size:29px;letter-spacing:-.5px;margin:4px 0}
+h2{font-size:17px;margin:0;overflow-wrap:anywhere}
+sub,small,dt,footer{color:var(--dim);font-size:13px}
+code{font-size:13px;overflow-wrap:anywhere}
+.brand{color:var(--accent);font-weight:650;font-size:13px;letter-spacing:1px}
+button,input,select{color:inherit;font:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 14px}
+button{cursor:pointer;display:flex;gap:8px;align-items:center}
+button:hover{border-color:var(--accent)}
+input{width:100%;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 0;margin:0 0 24px}
+.stats div{padding:0 24px;border-left:1px solid var(--line)}
+.stats div:first-child{border:0}
+dt,dd{margin:0}dd{font-size:27px;font-weight:620;font-variant-numeric:tabular-nums}
+section{margin-top:22px;background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+section>.row{padding:18px 22px}
+section>.row small{margin-left:auto}
+details{border-top:1px solid var(--line)}
+summary{padding:15px 22px;cursor:pointer;list-style:none;overflow-wrap:anywhere}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"⌄";margin-left:auto;color:var(--dim)}
+details[open] summary:after{transform:rotate(180deg)}
+details p,section>p{margin:0;padding:0 22px 16px;overflow-wrap:anywhere}
+b{color:var(--accent);background:var(--mint);padding:2px 9px;border-radius:6px;font-size:13px;font-weight:500}
+footer{margin-top:24px}
+@media(max-width:600px){main{padding:24px 15px}header{margin-bottom:20px}.stats div{padding:0 10px}dd{font-size:23px}summary,section>.row{gap:8px;padding:14px;flex-wrap:wrap}summary small{width:100%;order:3}details p,section>p{padding:0 14px 14px}.row{gap:8px}input,select{padding:9px}h1{font-size:24px}}
+</style>
+<main>
+<header><div><div class="brand">指挥中心　/　本地模式</div><h1>项目与任务</h1></div>
+<button id="refresh"><span aria-hidden="true">↻</span> 刷新</button></header>
+<dl class="stats" id="stats"></dl>
+<div class="row"><input type="search" id="search" placeholder="搜索项目、任务或下一步" aria-label="搜索任务">
+<select id="filter" aria-label="筛选状态"><option value="all">全部状态</option><option value="open">尚未通过</option><option value="attention">待决定</option><option value="accepted">已通过</option></select></div>
+<div id="content"></div>
+<footer id="status" aria-live="polite"></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
+let projects=[]
+function render(){
+ const tasks=projects.flatMap(p=>p.tasks)
+ const filters={all:()=>true,open:t=>!t.accepted,attention:t=>t.waiting,accepted:t=>t.accepted}
+ const stats=[['项目',projects.length],['任务',tasks.length],['待决定',tasks.filter(filters.attention).length],['已通过',tasks.filter(filters.accepted).length]]
+ $('stats').replaceChildren(...stats.map(([k,v])=>{const d=el('div');d.append(el('dt',k),el('dd',v));return d}))
+ const q=$('search').value.trim().toLowerCase(),mode=$('filter').value
+ const out=$('content')
+ out.replaceChildren()
+ for(const p of projects){
+   const match=[p.id,p.label].join(' ').toLowerCase().includes(q)
+   const rows=p.tasks.filter(t=>filters[mode](t)&&(match||[t.id,t.next,t.phase].join(' ').toLowerCase().includes(q)))
+   if(!rows.length&&(!match||mode!=='all'||p.tasks.length))continue
+   const s=el('section'),h=el('div')
+   h.className='row'
+   h.append(el('h2',p.label),el('code',p.id),el('small',rows.length+' 个任务'))
+   s.append(h)
+   if(!rows.length)s.append(el('p',p.error||'尚未立项。使用负责人命令创建第一个任务。'))
+   for(const t of rows){
+     const d=el('details'),a=el('summary')
+     a.append(el('strong',t.id),el('b',t.phase),el('small',t.progress+'　·　修订 '+t.revision+'　·　返修 '+t.count))
+     d.append(a,el('p','下一步　'+t.next))
+     s.append(d)
+   }
+   out.append(s)
+ }
+ if(!out.childElementCount)out.append(el('p',projects.length?'没有符合条件的任务':'尚无项目。运行 node center.mjs add <代号> <Git 根目录> 后刷新。'))
+}
+async function refresh(){
+ try{
+  const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'__SESSION__'},body:JSON.stringify({op:'state'}),signal:AbortSignal.timeout(6000)})
+  if(!r.ok)throw Error()
+  projects=(await r.json()).projects
+  render()
+  $('status').textContent='本机只读 · '+new Date().toLocaleTimeString()+' 更新 · 通过状态对应历史验收版本'
+ }catch{$('status').textContent='更新失败，当前内容可能已过期。请检查本地服务。'}
+}
+$('refresh').onclick=refresh
+$('search').oninput=$('filter').onchange=render
+refresh()
+</script>
+</html>

@@ -7,7 +7,7 @@ import { homedir } from 'node:os'
 
 const local=join(homedir(),'.codex/packages/app-server-daemon/current/bin/codex.exe')
 const installed=process.env.CODEX_APP_RUNTIME_CLI_PATH
-const candidates=[installed,local].filter((p,i)=>p && (i===1||/\\WindowsApps\\OpenAI\.Codex_[^\\]+\\app\\resources\\codex\.exe$/i.test(p)) && existsSync(p))
+const candidates=()=>[installed,local].filter((p,i)=>p && (i===1||/\\WindowsApps\\OpenAI\.Codex_[^\\]+\\app\\resources\\codex\.exe$/i.test(p)) && existsSync(p))
 const allowed=new Set(['initialize','account/read','thread/list','thread/read','thread/turns/list'])
 
 export class Reader {
@@ -16,7 +16,7 @@ export class Reader {
   get connected(){return !!this.child && !this.child.killed && this.child.exitCode===null}
   async connect(){
     this.close()
-    for(const path of candidates){
+    for(const path of candidates()){
       const child=spawn(path,['app-server','--listen','stdio://','-c','plugins."command-center@command-center-local".enabled=false'],{
         windowsHide:true,stdio:['pipe','pipe','ignore'],cwd:homedir()
       })

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright-core'
+import {launch} from './browser.mjs'
 import {join} from 'node:path'
 import {serve} from '../server.mjs'
 import {page} from '../runtime.mjs'
@@ -8,7 +8,7 @@ const limit=setTimeout(()=>process.exit(2),45000)
 const x=await managed(true,true),{f}=x
 f.r.page=k=>page('browser',k)
 const server=await serve(false,0,f.r)
-const browser=await chromium.launch({channel:'msedge',headless:true,timeout:12000})
+const browser=await launch()
 try{
   const p=await browser.newPage({viewport:{width:1360,height:900}})
   const errors=[]

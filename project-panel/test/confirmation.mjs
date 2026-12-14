@@ -1,5 +1,5 @@
 // No desktop transport. Only the local iframe's simulated parent receives UI messages.
-import {chromium} from 'playwright-core'
+import {launch} from './browser.mjs'
 import {once} from 'node:events'
 import http from 'node:http'
 import assert from 'node:assert/strict'
@@ -10,7 +10,7 @@ import {Panel,uuid} from '../panel.mjs'
 const limit=setTimeout(()=>process.exit(2),32000)
 const proxy=http.createServer((req,res)=>res.end('<!doctype html><iframe style="width:1100px;height:850px"></iframe>'))
 proxy.listen(0,'127.0.0.1');await once(proxy,'listening')
-const browser=await chromium.launch({channel:'msedge',headless:true,timeout:10000})
+const browser=await launch()
 try{
  for(const mode of ['wrong','cancel','reject','accept']){
   const panel=demo(),runtime=new Runtime(panel)

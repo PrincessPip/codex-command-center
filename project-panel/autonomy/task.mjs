@@ -12,7 +12,7 @@ try{
   let file=first,project
   if(managed){
     project=first
-    requireThat(dataRoot&&/^[a-z][a-z0-9-]{0,63}$/.test(project||'')&&op,'用法：project-owner.cmd 项目代号 命令 [任务号]')
+    requireThat(dataRoot&&/^[a-z][a-z0-9-]{0,63}$/.test(project||'')&&op,'用法：node center.mjs owner 项目代号 命令 [任务号]')
     const root=join(dataRoot,'CodexCommandCenter','records','project-'+project)
     if(op==='create')mkdirSync(root,{recursive:true})
     else requireThat(existsSync(join(root,'tasks.sqlite')),'项目尚未立项')

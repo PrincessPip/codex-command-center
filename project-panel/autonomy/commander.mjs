@@ -27,13 +27,14 @@ export async function command(rt,actor,{op,request,approval,ack,activeTurn}){
   const p=rt.panel,h=p.host,leader=p.leader
   ok(actor&&actor===leader?.id&&!p.demo,'仅固定指挥会话可核对分项')
   key(request)
+  ok(read(join(rt.dir,'config.json')).enabled!==false,'桌面接入已暂停')
   if(!h.key)await h.open()
   await h.verify()
   await h.inspect(leader)
   const config=()=>read(join(rt.dir,'config.json'))
   const verify=()=>{
     const c=config(),row=p.get('orders',request)
-    ok(c.commander===actor&&c.host===h.key&&h.key===leader.host&&digest(p.leader)===digest(leader),'原指挥绑定已变化')
+    ok(c.enabled!==false&&c.commander===actor&&c.host===h.key&&h.key===leader.host&&digest(p.leader)===digest(leader),'原指挥绑定已变化')
     ok(row?.managed&&row.id===request&&row.source===actor&&row.state!=='closed','分项无效或已经关闭')
     return row
   }

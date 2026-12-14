@@ -1,4 +1,4 @@
-import { chromium } from 'playwright-core'
+import {launch} from './browser.mjs'
 import { serve } from '../server.mjs'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 const timeout=setTimeout(()=>process.exit(1),50000)
 const out=resolve(process.env.PANEL_TEST_OUT||'outputs/ui')
 mkdirSync(out,{recursive:true})
-const browser=await chromium.launch({channel:'msedge',headless:true,timeout:10000})
+const browser=await launch()
 const errors=[]
 const p=await browser.newPage({viewport:{width:1380,height:930}})
 p.on('pageerror',e=>{console.error(e);errors.push(e.message)})

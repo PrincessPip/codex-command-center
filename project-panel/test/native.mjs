@@ -1,6 +1,6 @@
 // Exercise the actual MCP resource, UI and request formats in a simulated parent.
 // Never pass a generated UI message to the user's desktop.
-import { chromium } from 'playwright-core'
+import {launch} from './browser.mjs'
 import { demo } from '../demo.mjs'
 import { Runtime,page } from '../runtime.mjs'
 import { uuid } from '../panel.mjs'
@@ -16,7 +16,7 @@ const sent=[]
 let bound=false
 const proxy=http.createServer((req,res)=>res.end('<!doctype html><iframe style="width:460px;height:790px"></iframe>'))
 proxy.listen(0,'127.0.0.1');await once(proxy,'listening')
-const browser=await chromium.launch({channel:'msedge',headless:true,timeout:10000})
+const browser=await launch()
 try{
  const p=await browser.newPage()
  p.on('pageerror',e=>{console.error(e);process.exitCode=1})

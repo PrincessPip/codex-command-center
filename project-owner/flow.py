@@ -59,7 +59,7 @@ def ack(project,repo,op,proof=None):
     path=project_dir(project)/'receipts'/('rules-'+digest(actor().encode())+'.json')
     if op=='rules':
         return dict(project=project,repository=str(repo),rules=docs,digest=token,
-                    next='核读这些规则及项目交接后，调用 ack "仓库根" '+token)
+                    next='核读这些规则及项目交接后，执行同一入口的 ack '+token)
     if op=='ack':
         require(proof==token,'请重读 rules')
         atom(path,dump(dict(project=project,digest=token)).encode())
@@ -119,10 +119,12 @@ def main():
         rows=[r for r in read(registry)['projects'] if r['id']==project]
         require(len(rows)==1,'请先登记项目')
         registered=rows[0]['repo']
-        if op in ('rules','ack','enroll'):
+        if op in ('rules','ack','enroll','check-rules'):
             require(Path(args[0]).resolve()==Path(registered),'项目根与登记不符')
     dest=project_dir(project)
     if op in ('rules','ack'):return ack(project,args[0],op,*args[1:])
+    if op=='check-rules':
+        return ack(project,args[0],'check')
     if op=='enroll':
         ack(project,args[0],'check')
         require(args[1] in ('first-use','import-existing','sync-only'),'核对接入方式')

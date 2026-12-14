@@ -75,9 +75,13 @@ export class Relay{
     if(basename(folder)==='project-'+s.project&&basename(dirname(folder))==='records'){
       const cfg=join(folder,'../../production/coordination.json')
       const settings=join(dirname(cfg),'config.json')
-      if(existsSync(settings))ok(JSON.parse(readFileSync(settings,'utf8').replace(/^\uFEFF/,'')).enabled===true,'桌面接入已暂停')
+      ok(existsSync(settings),'缺少桌面配置，暂停传话')
+      const c=JSON.parse(readFileSync(settings,'utf8').replace(/^\uFEFF/,''))
+      ok(c.enabled===true && c.commander && c.commander===this.journal.commander && c.host===s.host &&
+        c.roots?.some(r=>r.path===s.repo && r.repository===s.repository && (!r.only||r.only===s.project)),
+        '桌面接入已暂停或不匹配')
       const list=JSON.parse(readFileSync(cfg,'utf8').replace(/^\uFEFF/,'')).projects.filter(x=>x.project===s.project)
-      ok(list.length===1&&list[0].relay===true&&['host','repo','file','projectId','repository'].every(k=>s[k]===list[0][k]),'传话已停用或目标变化')
+      ok(list.length===1&&list[0].sync===true&&list[0].relay===true&&['host','repo','file','projectId','repository'].every(k=>s[k]===list[0][k]),'传话已停用或目标变化')
       ok(resolve(this.file)===join(folder,'relay.sqlite'),'投递账路径不符')
     }
   }

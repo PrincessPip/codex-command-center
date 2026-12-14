@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
-import {writeFileSync} from 'node:fs'
+import {writeFileSync,renameSync} from 'node:fs'
 import {uuid} from '../panel.mjs'
 import {head} from '../autonomy/project.mjs'
 import {command} from '../autonomy/commander.mjs'
@@ -294,4 +294,16 @@ test('L1+L4 ordinary project still uses original path, queued task cannot drift,
   assert.deepEqual(legacy.map(v=>v.threadId),[m.id])
   assert.ok(!legacy[0].prompt.includes(part.text))
   assert.equal(x.sent.length,0)
+})
+
+test('missing config blocks a pending claim without consuming the request',async t=>{
+  const x=await setup(t),{id,grant}=await issued(x)
+  assert.equal((await x.send(id,grant)).stage,'已投递')
+  const config=join(x.dir,'config.json'),saved=config+'.bak'
+  renameSync(config,saved)
+  try {
+    assert.throws(()=>x.cli('claim'))
+  } finally {renameSync(saved,config)}
+  assert.equal(x.cli('claim').claim,true)
+  assert.equal(x.cli('claim').claim,false)
 })

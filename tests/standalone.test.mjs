@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync,spawn,execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, mkdirSync, realpathSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { renameSync, existsSync, mkdtempSync, mkdirSync, realpathSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { once } from 'node:events'
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
@@ -124,9 +124,9 @@ test('simulated desktop: bind, limit scope, opt into summary, relay and pause', 
   f.run('owner','demo','ack',f.run('owner','demo','rules').digest)
   f.run('owner','demo','create','--file','examples/task.json')
   const url=pathToFileURL(join(cwd,'lib/desktop.mjs')).href
-  function bind(actor,fail=false){
-    const js="import {connect} from "+JSON.stringify(url)+";const account={key:'example',open(){},list(){return [{id:process.env.CODEX_THREAD_ID,cwd:process.cwd(),modelProvider:'openai'}]},binding(t){return {...t,host:this.key}},validate(){},inspect(){},close(){}};await connect(['demo'],account)"
-    const r=spawnSync(process.execPath,[...flags,'--input-type=module','-e',js],{...f.options,env:{...f.env,CODEX_THREAD_ID:actor}})
+  function bind(actor,fail=false,project='demo'){
+    const js="import {connect} from "+JSON.stringify(url)+";const account={key:'example',open(){},list(){return [{id:process.env.CODEX_THREAD_ID,cwd:process.cwd(),modelProvider:'openai'}]},binding(t){return {...t,host:this.key}},validate(){},inspect(){},close(){}};await connect([process.env.SAMPLE_ID],account)"
+    const r=spawnSync(process.execPath,[...flags,'--input-type=module','-e',js],{...f.options,env:{...f.env,CODEX_THREAD_ID:actor,SAMPLE_ID:project}})
     assert.equal(r.status===0,!fail,r.stderr)
   }
   bind(other,true)
@@ -138,6 +138,15 @@ test('simulated desktop: bind, limit scope, opt into summary, relay and pause', 
   assert.equal(state()[0].relay,false)
   f.run('share','demo','relay')
   assert.equal(state()[0].relay,true)
+  f.run('add','other',f.repo('another'))
+  const config=join(f.data,'production/config.json')
+  const saved=config+'.bak'
+  renameSync(config,saved)
+  try {
+    bind(id,true,'other')
+    assert.equal(existsSync(config),false)
+    assert.equal(state()[0].relay,true)
+  } finally {renameSync(saved,config)}
   f.run('share','demo','pause')
   assert.equal(state()[0].sync,false)
   f.run('share','demo','relay')

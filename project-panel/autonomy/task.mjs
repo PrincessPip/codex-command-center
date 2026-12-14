@@ -22,7 +22,10 @@ try{
   let commander
   if(managed){
     const settings=join(dataRoot,'CodexCommandCenter','production','config.json')
-    if(existsSync(settings))commander=JSON.parse(readFileSync(settings,'utf8').replace(/^\uFEFF/,'')).commander
+    const cfg=existsSync(settings)&&JSON.parse(readFileSync(settings,'utf8').replace(/^\uFEFF/,''))
+    if(['claim','executed','delivery'].includes(op))
+      requireThat(cfg?.enabled===true&&cfg.commander,'桌面接入配置缺失或已停用')
+    commander=cfg?.commander
   }
   const upgrading=managed&&op==='upgrade'
   if(upgrading)requireThat(existsSync(file)&&process.env.CODEX_THREAD_ID&&commander!==process.env.CODEX_THREAD_ID,'缺任务库或不允许中心升级')

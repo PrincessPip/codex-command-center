@@ -1,6 +1,7 @@
 import {readFileSync,mkdirSync,existsSync} from 'node:fs'
 import {Journal,describe,head,requireThat,digest} from './project.mjs'
 import {exceptions,consultation,accepted} from './verdict.mjs'
+import {requireHostReceipt} from './provenance.mjs'
 import {request,intact} from './review.mjs'
 import {homedir} from 'node:os'
 const dataRoot=process.env.LOCALAPPDATA||homedir()
@@ -93,6 +94,7 @@ try{
     }
   }else{
     const req=JSON.parse(readFileSync(0,'utf8').replace(/^\uFEFF/,''))
+    if(op==='receive'||op==='receiveCase')requireHostReceipt(req.transcript)
     if(project&&op==='create'){
       requireThat(req.project===project,'任务与项目代号不一致')
     }

@@ -159,3 +159,57 @@ test('simulated desktop: bind, limit scope, opt into summary, relay and pause', 
   assert.match(f.call(['share','demo','relay'],true),/connect/)
   assert.equal(f.run('owner','demo','show','T1').rev,1)
 })
+
+test('owner receive rejects demo state and fixture transcripts, leaves the same ticket frozen',async t=>{
+  const f=fixture(t)
+  const {demo}=await import('../project-panel/demo.mjs')
+  const sample=demo()
+  t.after(()=>sample.close())
+  const demoState=sample.state()
+  const repo=f.repo('acceptance')
+  writeFileSync(join(repo,'example.js'),'export const sample = true\n')
+  const git=(...args)=>execFileSync('git',['-C',repo,...args],f.options).trim()
+  git('add','example.js')
+  git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','sample')
+  const actor=randomUUID(), thread=randomUUID()
+  f.env.CODEX_THREAD_ID=actor
+  f.run('init')
+  f.run('add','review',repo)
+  const read=(...args)=>f.run('owner','review',...args)
+  const send=(op,body,fail=false)=>f.call(['owner','review',op],fail,JSON.stringify(body))
+  read('ack',read('rules').digest)
+  const created=read('create','--file','examples/task.json')
+  const sub=JSON.parse(send('submit',{id:'T1',rev:created.rev,batch:'A',version:1,commit:git('rev-parse','HEAD'),paths:['example.js'],observations:'isolated fixture only'}))
+  const {ticket}=sub
+  const xml=read('packet','T1').prompt.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+  const {rev}=JSON.parse(send('bind',{id:'T1',ticket,rev:sub.rev,thread}))
+  const answer={ticket,coverage:'pass',implementation:'pass',gaps:[],findings:[],
+    checks:['AC1','AC2'].map(id=>({id,status:'pass',evidence:'synthetic test only'}))}
+  const text='<codex_delegation>\n  <source_thread_id>'+actor+'</source_thread_id>\n  <input>'+xml+'</input>\n</codex_delegation>'
+  const transcript={thread:{id:thread,hostId:'local',kind:'codex',model:'gpt-sample'},page:{hasMore:false},
+    turns:[{id:'sample-turn',status:'completed',items:[
+      {type:'functionCallOutput',namespace:'codex_app',name:'create_thread',output:{text,truncated:false}},
+      {type:'agentMessage',phase:'final_answer',text:JSON.stringify(answer)}]}]}
+  for(const data of [demoState,transcript,{...transcript,simulated:true,thread:{...transcript.thread,model:'gpt-6.3-astra'}}]){
+    const err=send('receive',{id:'T1',ticket,rev,transcript:data},true)
+    assert.match(err,/模拟|会话|宿主/)
+    const state=read('show','T1')
+    assert.equal(state.rev,rev)
+    assert.equal(state.active.ticket,ticket)
+    assert.equal(state.rounds.length,0)
+  }
+})
+
+test('owner receipt shape accepts an unmarked numeric host descriptor and rejects simulation labels',async()=>{
+  const {requireHostReceipt}=await import('../project-panel/autonomy/provenance.mjs')
+  const data={thread:{id:randomUUID(),hostId:'local',kind:'codex',model:'gpt-6.3-astra'}}
+  // Descriptor validation only. No task, database, ticket, or actual host.
+  assert.doesNotThrow(()=>requireHostReceipt(data))
+  for(const model of ['gpt-test','gpt-fixture','gpt-6.3-sample','gpt-mock','gpt-6-demo'])
+    assert.throws(()=>requireHostReceipt({thread:{...data.thread,model}}))
+  for(const mark of [{mode:'demo'},{simulated:true},{fixture:true},{mock:true}]){
+    assert.throws(()=>requireHostReceipt({...data,...mark}))
+    assert.throws(()=>requireHostReceipt({thread:{...data.thread,...mark}}))
+    assert.throws(()=>requireHostReceipt({...data,turns:[mark]}))
+  }
+})

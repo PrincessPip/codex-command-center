@@ -41,6 +41,7 @@ for(const name of [
   "autonomy/guard.py",
   "autonomy/preview.mjs",
   "autonomy/project.mjs",
+  "autonomy/provenance.mjs",
   "autonomy/relay.mjs",
   "autonomy/review.mjs",
   "autonomy/routing.mjs",

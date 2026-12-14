@@ -38,7 +38,7 @@
 
 ## 数据保留与停用
 
-`%LOCALAPPDATA%\CodexCommandCenter` 下的 projects.json 管理项目映射和本机操作员。records 按项目存放 SQLite 任务库、投递账和规则回执。production、panel.sqlite 及 marketplace 只在相应操作后出现。文件可能包含源码片段、会话摘要、路径和用户意见。本机同一账户下的脚本不相互隔离。
+`%LOCALAPPDATA%\CodexCommandCenter` 下的 projects.json 管理项目映射和本机操作员。records 按项目存放 SQLite 任务库、投递账和规则回执。production、panel.sqlite 及 marketplace 只在相应操作后出现。文件可能包含源码片段、会话摘要、路径和用户意见。本机同一账户下的脚本不相互隔离。负责人入口核对原生会话身份格式并拒绝演示状态、模拟标志和测试模型名。此类一致性校验不提供宿主签名，无法识别本机操作者蓄意构造的完全相同的数据。只从可信宿主读取原始回执。
 
 先结束预览和在途任务，停用桌面插件。备份时停止所有写入并保留整个数据目录及关联文件，核对文件摘要和源码版本。出现异常时先在单独目录核对，保留新增任务和回执。不要用旧库覆盖新库。自动跨版本迁移和异机恢复未包含在本版。
 

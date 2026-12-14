@@ -1,5 +1,6 @@
 // Native Codex adapter. The active project session supplies its own host tools,
 // project CLI and approval check. The browser and ordinary Node tests have no tools.
+import {markedSimulation} from './provenance.mjs'
 export async function advance({tools,cli,approve,ticket}) {
   const call=async(name,args)=>{
     const r=await tools['mcp__codex_app__'+name](args)
@@ -31,7 +32,7 @@ export async function advance({tools,cli,approve,ticket}) {
     if(w.timedOut)return {state:'等待原会话',id}
     const r=await call('read_thread',{...ref,includeOutputs:true,turnLimit:4,itemLimit:100,maxOutputCharsPerItem:20000})
     if(r.turns?.[0]?.status!=='completed')return {state:'检查执行状态',id}
-    const transcript={thread:{hostId:r.thread.hostId,id:r.thread.id,kind:r.thread.kind,model:r.thread.model},page:r.page,
+    const transcript={simulated:markedSimulation(r,r.thread,...r.turns),thread:{hostId:r.thread.hostId,id:r.thread.id,kind:r.thread.kind,model:r.thread.model},page:r.page,
       turns:r.turns.map(turn=>({id:turn.id,status:turn.status,durationMs:turn.durationMs,error:turn.error,
         items:turn.items.map(i=>i.type==='reasoning'?{type:i.type}:i)}))}
     await update('receive',{transcript})

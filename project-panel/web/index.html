@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多项目指挥面板</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header>
+ <div class="logo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></div>
+ <h1>项目指挥台</h1><span id="mode"></span>
+ <div class="space"></div><span id="signal"></span>
+ <button data-do="theme" aria-label="切换明暗主题" title="切换明暗主题" class="icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M12 3.3a8.7 8.7 0 0 0 0 17.4z"/></svg></button>
+ <button data-do="refresh" aria-label="刷新" title="刷新" class="icon"></button>
+ <button data-do="add" class="primary">＋ 添加会话</button>
+</header>
+<div id="shell">
+<main>
+ <div id="stats" aria-label="项目概况"></div>
+ <div class="title overview"><h2>项目与会话</h2><div class="space"></div><button class="txt" data-do="queue">任务队列</button><button class="txt" data-do="receipts">指令回执</button></div>
+ <div id="dTools"><div id="dFilters" class="row"></div><input type="search" placeholder="搜索项目或对话" id="lookup" aria-label="搜索项目或对话"></div>
+ <div id="dSummary"></div>
+ <div id="list"></div>
+ <div id="foot">蓝点表示新进展。点对话查看详情，勾选后可统一分项。<span>v0.1.0</span></div>
+</main>
+<aside>
+ <div class="aihead"><span class="ai"></span><div><h2>指挥会话</h2><small>Codex · <span id="lid"></span></small></div><div class="space"></div><button id="toggle" data-do="toggle">对话</button><button class="txt" data-do="leader">原会话 ↗</button></div>
+ <div id="chat"></div>
+ <div class="compose">
+  <div id="targets"></div>
+  <textarea id="input" rows="4" maxlength="2200" placeholder="跟我讨论，或勾选任务后拆分指令…" aria-label="统一指令栏"></textarea>
+  <div class="row"><button data-do="manual">手动分项</button><div class="space"></div><button id="ask" class="primary" data-do="ask">讨论 ↑</button></div>
+  <div id="binding" role="status"></div>
+ </div>
+</aside>
+</div>
+<dialog id="dialog"><div class="title"><h2 id="dtitle"></h2><div class="space"></div><button data-do="close" aria-label="关闭" class="icon">✕</button></div><div id="body"></div></dialog>
+<div id="toast" role="status"></div>
+<script>/*APP*/</script>
+</body></html>
